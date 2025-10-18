@@ -1,4 +1,4 @@
-![logo](simplescriptfulllogo.svg)
+![logo](sipmescrpit.png)
 
 # **The Plain-Text Programming Language**
 
