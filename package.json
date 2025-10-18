@@ -1,0 +1,28 @@
+{
+  "name": "simplescript-lang",
+  "version": "1.0.0",
+  "description": "The simple, plain-text programming language built on TypeScript.",
+  "main": "dist/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "bin": {
+    "ss": "dist/cli.js"
+  },
+  "keywords": [
+    "simplescript",
+    "language",
+    "parser",
+    "interpreter"
+  ],
+  "author": "Beeny/beeneyn",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}

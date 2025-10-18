@@ -1,0 +1,16 @@
+# Define a variable outside the try block
+value_a is 10
+
+# Test: Guaranteed Failure (Division by Zero)
+Attempt:
+    Show "Executing risky code..." 
+    # Risky operation
+    value_a is value_a divided by 0
+    Show "This should NOT execute." 
+If Failed as error_message:
+    Show "--- Error Caught ---"
+    Show "Recovery activated. Message: " plus error_message
+    value_a is 0 # Assign a safe default value
+End Attempt.
+
+Show "Program continues. Value A is now: " plus value_a

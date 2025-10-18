@@ -1,0 +1,18 @@
+{
+	"compilerOptions": {
+		/* Module Configuration */
+		"module": "CommonJS", // Crucial: Tell TS to use the CJS module system
+		"target": "ES2020", // Or "ESNext" for modern JS features
+		"esModuleInterop": true, // Helps with interoperability between CJS and ESM
+		"moduleResolution": "node",
+
+		/* Directory Configuration (Optional but Recommended) */
+		"rootDir": "./",
+		"outDir": "./dist",
+
+		/* Other settings... */
+		"strict": true,
+		"skipLibCheck": true
+	},
+	"include": ["**/*.ts"]
+}
