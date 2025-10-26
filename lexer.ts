@@ -1,4 +1,4 @@
-// lexer.ts (FULL UPDATED FILE - Only punctuation check is changed)
+// lexer.ts (FULL UPDATED FILE)
 
 import { Token, TokenType, KEYWORDS } from './token';
 
@@ -31,8 +31,9 @@ export class Lexer {
              return { type: TokenType.STRING, value: value.slice(1, -1), line: this.line, column: this.column };
         }],
 
-        // Number Literals
-        [/(\d+(\.\d+)?)/y, (value: string) => {
+        // Number Literals (CRITICAL: Retain support for negative numbers starting an expression)
+        // This regex now checks for standalone numbers or numbers prefixed by a minus sign.
+        [/-?(\d+(\.\d+)?)/y, (value: string) => { 
             return { type: TokenType.NUMBER, value: parseFloat(value), line: this.line, column: this.column };
         }],
 
@@ -69,7 +70,7 @@ export class Lexer {
                 }
             }
 
-            if (matched) continue; // If we matched a rule, go to the next iteration
+            if (matched) continue;
 
             // --- Manual Punctuation/Grouping Check (UPDATED) ---
             const current_char = this.sourceCode[this.position];
@@ -78,8 +79,10 @@ export class Lexer {
             if (current_char === ':') { token_type = TokenType.COLON; }
             else if (current_char === ',') { token_type = TokenType.COMMA; }
             else if (current_char === '.') { token_type = TokenType.DOT; }
-            else if (current_char === '(') { token_type = TokenType.PAREN_LEFT; } // NEW
-            else if (current_char === ')') { token_type = TokenType.PAREN_RIGHT; } // NEW
+            else if (current_char === '(') { token_type = TokenType.PAREN_LEFT; }
+            else if (current_char === ')') { token_type = TokenType.PAREN_RIGHT; }
+            // Subtraction sign ('-') is handled as part of the number regex or removed entirely.
+            // If it appears alone, it must be an unknown character now.
 
             if (token_type) {
                 tokens.push({ type: token_type, value: current_char, line: this.line, column: this.column });
@@ -88,7 +91,7 @@ export class Lexer {
             }
 
             if (!matched) {
-                throw new Error(`[SimpleScript Exectutor] Lexer Error: Unknown character '${current_char}' at line ${this.line}, column ${this.column}`);
+                throw new Error(`SimpleScript Lexer Error: Unknown character '${current_char}' at line ${this.line}, column ${this.column}`);
             }
         }
         

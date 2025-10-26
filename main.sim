@@ -1,16 +1,46 @@
-# Define a variable outside the try block
-value_a is 10
+# File: main.sim
 
-# Test: Guaranteed Failure (Division by Zero)
-Attempt:
-    Show "Executing risky code..." 
-    # Risky operation
-    value_a is value_a divided by 0
-    Show "This should NOT execute." 
-If Failed as error_message:
-    Show "--- Error Caught ---"
-    Show "Recovery activated. Message: " plus error_message
-    value_a is 0 # Assign a safe default value
-End Attempt.
+# A starter program demonstrating interactive SimpleScript features.
 
-Show "Program continues. Value A is now: " plus value_a
+Show "--- SimpleScript Interactive Demo ---"
+
+# --- 1. USER INPUT (NEW FEATURE TEST) ---
+
+# Get user's name (Stored as a string)
+
+user_name is Input with "Please enter your name: "
+
+# Get user's age (CRITICAL FIX: Use 'as Number' for numerical storage)
+
+age_input is Input as Number with "Please enter your current age (as a number): "
+
+# --- 2. ARITHMETIC AND CALCULATION ---
+
+REQUIRED_AGE is 21
+FEE is 10
+
+discount is 0 # Default discount
+
+# base_total is 50 plus age_input (Now correctly calculates 50 + 21 = 71 if age_input is 21)
+
+base_total is 50 plus age_input
+
+# --- 3. CONDITIONAL FLOW ---
+
+If age_input is greater than REQUIRED_AGE:
+Show "You are eligible! Applying discount."
+discount is 10
+final_cost is base_total minus discount
+End If.
+
+If age_input is less than REQUIRED_AGE:
+Show "Sorry, you must be 21 or older for full access."
+final_cost is base_total plus FEE # Add penalty fee
+End If.
+
+# --- 4. FINAL OUTPUT ---
+
+Show "-------------------------------------"
+Show "Thank you, " plus user_name plus "."
+Show "Your base total was: " plus base_total
+Show "Your final cost is: " plus final_cost

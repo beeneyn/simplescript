@@ -1,59 +1,58 @@
-// index.ts (FULL UPDATED FILE with File I/O)
+// index.ts (SimpleScript Public API Module)
 
 import { Lexer } from './lexer';
 import { Parser } from './parser';
 import { Evaluator } from './evaluator';
 import { Environment } from './environment';
-import * as AST from './ast'; 
-import * as fs from 'fs'; // Import Node.js File System module
+import * as fs from 'fs'; 
+import * as path from 'path';
 
-const SIM_FILE_PATH = 'main.sim'; // The file to be read
-
-/** Main function to run the SimpleScript interpreter pipeline. */
-function runSimpleScript() {
-    console.log(`--- SIMPLE SCRIPT INTERPRETER v1.0 ---`);
-
-    // 1. Load Source Code from File
-    let simpleScriptCode: string;
-    try {
-        simpleScriptCode = fs.readFileSync(SIM_FILE_PATH, 'utf-8');
-        console.log(`\nSource File: ${SIM_FILE_PATH}`);
-    } catch (e) {
-        console.error(`\nFATAL ERROR: Could not read file "${SIM_FILE_PATH}".`);
-        console.error(`Please ensure ${SIM_FILE_PATH} exists in the root directory.`);
-        return;
-    }
-    
-    console.log(`\nSource Code:\n${simpleScriptCode}`);
+/**
+ * Executes a SimpleScript program from a string source code.
+ * @param sourceCode The SimpleScript source code as a string.
+ * @param options Configuration options (e.g., debug mode).
+ * @returns The final state of the global environment.
+ */
+export function run(sourceCode: string, options: { debugMode?: boolean } = {}) {
+    const isDebugMode = options.debugMode || false;
 
     try {
-        // 2. Lexing Phase (Tokenization)
-        const lexer = new Lexer(simpleScriptCode);
+        // 1. Lexing
+        const lexer = new Lexer(sourceCode);
         const tokens = lexer.tokenize();
         
-        // 3. Parsing Phase (AST Generation)
-        const parser = new Parser(tokens);
-        const ast: AST.Program = parser.parse(); 
+        // 2. Parsing
+        const parser = new Parser(tokens, isDebugMode);
+        const ast = parser.parse(); 
 
-        console.log("\n--- ABSTRACT SYNTAX TREE (AST) ---");
-        console.log(JSON.stringify(ast, null, 2));
+        if (isDebugMode) {
+            console.log("\n--- GENERATED AST (Debug) ---");
+            console.log(JSON.stringify(ast, null, 2));
+            console.log("-----------------------------\n");
+        }
 
-        // 4. Evaluation Phase (Execution)
-        console.log("\n--- PROGRAM EXECUTION ---");
-        
+        // 3. Evaluation
         const evaluator = new Evaluator();
         const globalEnv = new Environment();
-
-        // The known error will trigger here, which is the exact behavior we want for a bug report.
         evaluator.evaluate(ast, globalEnv);
 
-        console.log("\n--- EXECUTION FINISHED ---");
-        
+        return { success: true, environment: globalEnv };
+
     } catch (error) {
-        // This catches the known Parser error and prints the useful message.
-        console.error("\n--- PROGRAM HALTED (UNCAUGHT PARSER/RUNTIME ERROR) ---");
-        console.error(error instanceof Error ? error.message : "An unknown error occurred.");
+        console.error("\n--- EXECUTION FAILED ---");
+        throw new Error(`SimpleScript Execution Error: ${error instanceof Error ? error.message : String(error)}`);
     }
 }
 
-runSimpleScript();
+/** * Executes the program when run directly from the CLI (e.g., via 'ss').
+ * The CLI logic remains in cli.ts.
+ * We include a simple self-test here for demonstration.
+ */
+if (process.env.NODE_ENV !== 'production' && process.argv[1].endsWith('index.ts')) {
+    const testCode = `Show "Module initialized. Ready for API calls."`;
+    try {
+        run(testCode);
+    } catch (e) {
+        // Ignore initialization error
+    }
+}

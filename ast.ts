@@ -1,9 +1,7 @@
-// ast.ts (FULL UPDATED FILE)
+// ast.ts (FULL UPDATED FILE - Advanced Collections)
 
 /** The base interface for all nodes in the SimpleScript AST. */
-export interface ASTNode {
-    type: string;
-}
+export interface ASTNode { type: string; }
 
 // =================================================================
 // 1. TOP LEVEL & STATEMENTS (Executable Commands)
@@ -15,28 +13,32 @@ export interface BlockStatement extends Statement { type: 'BlockStatement'; stat
 export interface VariableDeclaration extends Statement { type: 'VariableDeclaration'; name: Identifier; value: Expression; }
 export interface ShowStatement extends Statement { type: 'ShowStatement'; expression: Expression; }
 
-// =================================================================
-// Error Handling (NEW)
-// =================================================================
+// User Input Statement
+export interface InputStatement extends Statement { type: 'InputStatement'; targetVariable: Identifier; prompt: Expression; castType: 'STRING' | 'NUMBER'; }
 
-/** Represents the 'Attempt Block If Failed as var Block End Attempt' structure. */
-export interface TryCatchStatement extends Statement {
-    type: 'TryCatchStatement';
-    tryBody: BlockStatement;
-    catchBody: BlockStatement;
-    errorVariable: Identifier;
+// Collection Statements 
+export interface CollectionClearStatement extends Statement {
+    type: 'CollectionClearStatement';
+    collection: Expression; // List or Map identifier
+}
+
+export interface ListAppendStatement extends Statement {
+    type: 'ListAppendStatement';
+    collection: Expression; // List identifier
+    element: Expression;
 }
 
 // =================================================================
-// 2. CONTROL FLOW & LOOPS
+// 2. CONTROL FLOW & LOOPS (Unchanged)
 // =================================================================
 
+export interface TryCatchStatement extends Statement { type: 'TryCatchStatement'; tryBody: BlockStatement; catchBody: BlockStatement; errorVariable: Identifier; }
 export interface IfStatement extends Statement { type: 'IfStatement'; test: Expression; consequent: BlockStatement; alternate: BlockStatement | null; }
 export interface WhileStatement extends Statement { type: 'WhileStatement'; test: Expression; body: BlockStatement; }
 export interface ForEachStatement extends Statement { type: 'ForEachStatement'; item: Identifier; collection: Expression; body: BlockStatement; }
 
 // =================================================================
-// 3. ROUTINES (Functions)
+// 3. ROUTINES (Functions) (Unchanged)
 // =================================================================
 
 export interface RoutineDeclaration extends Statement { type: 'RoutineDeclaration'; name: Identifier; parameters: Identifier[]; body: BlockStatement; }
@@ -48,6 +50,26 @@ export interface ReturnStatement extends Statement { type: 'ReturnStatement'; ar
 // =================================================================
 
 export interface Expression extends ASTNode {}
+
+/** Represents the 'size of list_name' expression */
+export interface CollectionSizeExpression extends Expression {
+    type: 'CollectionSizeExpression';
+    collection: Expression; // List or Map identifier
+}
+
+/** Represents the 'keys of map_name' expression (NEW) */
+export interface MapKeysExpression extends Expression {
+    type: 'MapKeysExpression';
+    map: Expression; // Map identifier
+}
+
+/** Represents the 'element in collection' expression (NEW) */
+export interface CollectionContainsExpression extends Expression {
+    type: 'CollectionContainsExpression';
+    element: Expression;
+    collection: Expression;
+}
+
 export interface Literal extends Expression { type: 'Literal'; value: string | number | boolean; }
 export interface Identifier extends Expression { type: 'Identifier'; name: string; }
 export interface BinaryExpression extends Expression { type: 'BinaryExpression'; operator: string; left: Expression; right: Expression; }
